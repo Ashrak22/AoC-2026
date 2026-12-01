@@ -14,9 +14,9 @@ All of these were run on a 16 Core M4 Max
   <tr>
     <td>Day 1</td>
     <td>✅</td>
-    <td>1.416833ms</td>
+    <td>110.5µs</td>
     <td>✅</td>
-    <td>1.546625ms</td>
+    <td>110.5µs</td>
     <td>P1 and P2 run concurrently</td>
   </tr>
 </table>

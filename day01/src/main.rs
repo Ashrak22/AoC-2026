@@ -1,7 +1,7 @@
 use std::{
     collections::HashMap,
     fs::File,
-    io::{BufRead, BufReader, Read},
+    io::{BufRead, BufReader},
     time::Instant,
 };
 
@@ -29,8 +29,7 @@ fn main() {
     let pwd_1 = (*vec[0].0 as u64) * (*vec[1].0 as u64) * (*vec[2].0 as u64);
     let pwd_2 = (*vec[len - 1].0 as u64) * (*vec[len - 2].0 as u64) * (*vec[len - 3].0 as u64);
     //println!("{vec:?}");
-
+    println!("Time: {:?}", now.elapsed());
     println!("Password Part 1: {}", pwd_1);
     println!("Password Part 2: {}", pwd_2);
-    println!("Time: {:?}", now.elapsed());
 }
