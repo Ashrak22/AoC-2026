@@ -1,35 +1,78 @@
-use std::{
-    collections::HashMap,
-    fs::File,
-    io::{BufRead, BufReader},
-    time::Instant,
-};
+use aoc::timed;
 
-const INPUT: &str = "day01/input.txt";
+aoc::main!(part1, part2);
 
-fn main() {
-    let now = Instant::now();
-    //let pwd = 0u64;
-    let file = File::open(INPUT).unwrap();
-    let reader = BufReader::new(file);
+#[timed]
+fn get_counts(input: &str) -> Vec<u32> {
+    let mut counts = vec![0u32; 1024];
+    let parts = input.split('\n');
 
-    let mut map: HashMap<u16, u16> = HashMap::new();
-
-    for line in reader.lines() {
-        let id = line.unwrap().parse::<u16>().unwrap();
-        let mut val = *map.entry(id).or_default();
-        val += 1;
-        let _ = map.insert(id, val);
-
-        //println!("{:?}", map.entry(id));
+    for part in parts {
+        let index = part.parse::<usize>().expect("Part must be a Number");
+        counts[index] += 1;
     }
-    let mut vec = map.iter().collect::<Vec<_>>();
-    vec.sort_by(|a, b| (*(*b).1).cmp((*a).1));
-    let len = vec.len();
-    let pwd_1 = (*vec[0].0 as u64) * (*vec[1].0 as u64) * (*vec[2].0 as u64);
-    let pwd_2 = (*vec[len - 1].0 as u64) * (*vec[len - 2].0 as u64) * (*vec[len - 3].0 as u64);
-    //println!("{vec:?}");
-    println!("Time: {:?}", now.elapsed());
-    println!("Password Part 1: {}", pwd_1);
-    println!("Password Part 2: {}", pwd_2);
+
+    return counts;
+}
+
+#[timed]
+fn part1(input: &str) -> i64 {
+    let counts = get_counts(input);
+    let mut sorted = counts.iter().enumerate().collect::<Vec<_>>();
+    sorted.sort_by(|a, b| b.1.cmp(a.1));
+    let res = sorted[0].0 * sorted[1].0 * sorted[2].0;
+
+    return res as i64;
+}
+
+#[timed]
+fn part2(input: &str) -> i64 {
+    let counts = get_counts(input);
+    let mut sorted = counts
+        .iter()
+        .enumerate()
+        .filter(|x| *x.1 > 0u32)
+        .collect::<Vec<_>>();
+    sorted.sort_by(|a, b| b.1.cmp(a.1));
+    let len = sorted.len();
+    let res = sorted[len - 1].0 * sorted[len - 2].0 * sorted[len - 3].0;
+
+    return res as i64;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EXAMPLE: &str = "57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76";
+
+    #[test]
+    fn test_part1() {
+        assert_eq!(part1(EXAMPLE), 186276);
+    }
+
+    #[test]
+    fn test_part2() {
+        assert_eq!(part2(EXAMPLE), 193050);
+    }
 }

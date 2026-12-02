@@ -1,101 +1,94 @@
-use std::{fs::File, io::Read, time::Instant};
+use aoc::timed;
 
-const INPUT: &str = "day02/input.txt";
+aoc::main!(part1, part2);
 
-fn get_index(a: char) -> i64 {
-    match a {
-        'r' => 0,
-        'o' => 1,
-        'y' => 2,
-        'g' => 3,
-        'b' => 4,
-        'v' => 5,
-        _ => panic!("Wrong colour"),
-    }
-}
+// #[timed]
+// fn get_index(a: char) -> u8 {}
 
-fn get_distance(a: char, b: char) -> u64 {
-    let index_a = get_index(a);
-    let index_b = get_index(b);
-    let dist = (index_b - index_a).rem_euclid(6) as u64;
+#[timed]
+fn get_distance(a: i8, b: i8) -> u64 {
+    let dist = (b - a).rem_euclid(6) as u64;
     match dist {
         0 => 6,
         _ => dist,
     }
 }
 
-#[allow(dead_code)]
-fn print_buf(buf: &[u8], size: usize) {
-    for i in 0..size {
-        print!("{}", buf[i] as char);
-    }
-    println!("");
-}
-
-fn get_next(current: char, colours: &[char]) -> Option<char> {
-    let mut fartest_away = (0, 'a');
+#[timed]
+fn get_next(current: u8, colours: &[u8]) -> Option<u8> {
+    let mut fartest_away = (0, 255);
     for c in colours {
-        let dist = get_distance(current, *c);
+        let dist = get_distance(current as i8, *c as i8);
         if dist > fartest_away.0 {
             fartest_away = (dist, *c)
         }
     }
 
     match fartest_away.1 {
-        'a' => None,
+        255 => None,
         _ => Some(fartest_away.1),
     }
 }
 
+#[timed]
 fn get_counts(buf: &[u8]) -> Vec<u64> {
     let mut counts = vec![0; 6];
     for c in buf {
-        let index = get_index(*c as char) as usize;
+        let index = *c as usize;
         counts[index] += 1;
     }
 
     return counts;
 }
+#[timed]
+fn get_bytes(input: &str) -> Vec<u8> {
+    let mut real_programme = "r".to_owned();
+    real_programme.push_str(input);
 
-fn main() {
-    let now = Instant::now();
-    //let pwd = 0u64;
-    let mut file = File::open(INPUT).expect("File not found");
-    let mut contents = vec![0 as u8; 1024];
-    contents[0] = 'r' as u8;
-    let size = file.read(&mut contents[1..]).unwrap() + 1;
-    let io = now.elapsed();
-    let now_compute = Instant::now();
-    //print_buf(&contents, size);
+    real_programme
+        .chars()
+        .map(|f| match f {
+            'r' => 0,
+            'o' => 1,
+            'y' => 2,
+            'g' => 3,
+            'b' => 4,
+            'v' => 5,
+            _ => panic!("Wrong colour"),
+        })
+        .collect::<Vec<_>>()
+}
+#[timed]
+fn part1(input: &str) -> i64 {
+    let chars = get_bytes(input);
     let mut distance = 0u64;
-    for i in 1..size {
-        let dis = get_distance(contents[i - 1] as char, contents[i] as char);
-        // println!(
-        //     "{} -> {} : {}",
-        //     contents[i - 1] as char,
-        //     contents[i] as char,
-        //     dis
-        // );
-        distance += dis;
+    for i in 1..chars.len() {
+        let dist = (chars[i] as i8 - chars[i - 1] as i8).rem_euclid(6) as u64;
+        distance += match dist {
+            0 => 6,
+            _ => dist,
+        };
     }
-    let now_compute = now_compute.elapsed();
-    let part_1 = now.elapsed();
-    // PART 2
-    let now_part_2 = Instant::now();
-    let mut current = 'r';
-    let mut prev: char;
+    return distance as i64;
+}
 
-    let mut used = vec!['r'];
-    let counts = get_counts(&contents[..size]);
-    let mut colours = vec!['r', 'o', 'y', 'g', 'b', 'v']
+#[timed]
+fn part2(input: &str) -> i64 {
+    let chars = get_bytes(input);
+    let mut current = 0;
+    let mut prev: u8;
+
+    let mut used = vec![0];
+    let counts = get_counts(&chars);
+    let mut colours = vec![0u8, 1u8, 2u8, 3u8, 4u8, 5u8]
         .iter()
-        .filter(|c| counts[get_index(**c) as usize] > 0)
+        .filter(|c| counts[**c as usize] > 0)
         .map(|c| *c)
         .collect::<Vec<_>>();
-    //println!("{counts:?}");
+
     let mut dist = 0u64;
     loop {
-        let current_count = counts[get_index(current) as usize] as u64;
+        let current_count = counts[current as usize] as u64;
         dist += ((current_count - 1) * 6) as u64;
         // println!(
         //     "Current: {}/{}, Dist: {}",
@@ -110,21 +103,8 @@ fn main() {
             Some(i) => current = i,
         }
         used.push(current);
-        dist += get_distance(prev, current)
+        dist += get_distance(prev as i8, current as i8) as u64;
     }
-    let part_2 = now_part_2.elapsed();
-    //println!("{vec:?}");
-    println!(
-        "Time Part 1 -> Total: {:?}, IO: {:?}, Compute: {:?}",
-        part_1, io, now_compute,
-    );
-    println!(
-        "Time Part 2 -> Total: {:?}, IO: {:?}, Compute: {:?}",
-        io + part_2,
-        io,
-        part_2
-    );
-    println!("Password Part 1: {}", distance);
-    println!("Password Part 2: {}", dist);
-    //    println!("Password Part 2: {}", pwd_2);
+
+    return dist as i64;
 }
