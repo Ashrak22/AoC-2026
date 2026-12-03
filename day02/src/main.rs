@@ -5,7 +5,7 @@ aoc::main!(part1, part2);
 // #[timed]
 // fn get_index(a: char) -> u8 {}
 
-#[timed]
+//#[timed]
 fn get_distance(a: i8, b: i8) -> u64 {
     let dist = (b - a).rem_euclid(6) as u64;
     match dist {
@@ -14,7 +14,7 @@ fn get_distance(a: i8, b: i8) -> u64 {
     }
 }
 
-#[timed]
+//#[timed]
 fn get_next(current: u8, colours: &[u8]) -> Option<u8> {
     let mut fartest_away = (0, 255);
     for c in colours {
@@ -30,7 +30,7 @@ fn get_next(current: u8, colours: &[u8]) -> Option<u8> {
     }
 }
 
-#[timed]
+//#[timed]
 fn get_counts(buf: &[u8]) -> Vec<u64> {
     let mut counts = vec![0; 6];
     for c in buf {

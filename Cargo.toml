@@ -1,7 +1,7 @@
 [workspace]
 
 resolver = "3"
-members = ["runner", "aoc", "aoc-macros", "day01", "day01-cc", "day02"]
+members = ["runner", "aoc", "aoc-macros", "day01", "day01-cc", "day02", "day03"]
 
 [workspace.package]
 version = "0.1.0"
